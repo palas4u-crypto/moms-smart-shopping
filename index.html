@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mom's Smart Shopping Assistant</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f7f9fc;font-family:Arial,sans-serif;color:#333}
+.container{max-width:760px;margin:auto;padding:14px}
+h1{font-size:24px;text-align:center;margin:8px 0 14px}
+.card{background:white;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 2px 8px #0000000d}
+legend{font-weight:bold;padding:0 6px} fieldset{border:0;margin:0;padding:0}
+.row{display:grid;grid-template-columns:1fr 120px auto;gap:8px;align-items:center}
+.custom{grid-template-columns:1fr 130px 110px auto}
+select,input,button{font-size:16px;padding:10px;border-radius:8px;border:1px solid #cbd5e1}
+button{border:0;color:white;font-weight:bold;cursor:pointer}
+.grocery button{background:#1976D2} .stationery button{background:#388E3C} .veg button{background:#E65100}
+.custom button{background:#607D8B}
+.list{min-height:180px;white-space:pre-wrap;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:12px;font-family:Consolas,monospace;overflow:auto}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pdf{background:#2E7D32} .clear{background:#C62828}
+.small{font-size:13px;color:#64748b;text-align:center}
+@media(max-width:600px){.row,.custom{grid-template-columns:1fr} h1{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🛒 Mom's Smart Shopping Assistant</h1>
+
+<div class="card">
+<fieldset><legend>Add New Item (permanently adds to list)</legend>
+<div class="row custom">
+<input id="customName" placeholder="Name">
+<select id="customCat"><option>Grocery</option><option>Stationery</option><option>Vegetables</option></select>
+<input id="customQty" value="1 Pcs" placeholder="Qty">
+<button class="custom" onclick="addCustom()">Add Item</button>
+</div>
+</fieldset>
+</div>
+
+<div class="card grocery"><fieldset><legend>Grocery Items</legend>
+<div class="row"><select id="grocery"></select><input id="groceryQty" value="1 Kg"><button onclick="addItem('Grocery','grocery','groceryQty')">Add</button></div>
+</fieldset></div>
+
+<div class="card stationery"><fieldset><legend>Stationery Items</legend>
+<div class="row"><select id="stationery"></select><input id="stationeryQty" value="5 Pcs"><button onclick="addItem('Stationery','stationery','stationeryQty')">Add</button></div>
+</fieldset></div>
+
+<div class="card veg"><fieldset><legend>Vegetable Items</legend>
+<div class="row"><select id="vegetables"></select><input id="vegQty" value="500 Gram"><button onclick="addItem('Vegetables','vegetables','vegQty')">Add</button></div>
+</fieldset></div>
+
+<div class="card">
+<b>📋 Master Organized Shopping List:</b>
+<div id="list" class="list">No items added yet.</div>
+</div>
+
+<div class="actions">
+<button class="pdf" onclick="printList()">🖨️ Print / Save PDF</button>
+<button class="clear" onclick="clearList()">🗑️ Clear All</button>
+</div>
+<p class="small">Items added with “Add New Item” are remembered on this device/browser.</p>
+</div>
+
+<script>
+const defaults = {
+  Vegetables: ["Potato","Onion","Tomato","Green Chilli","Ginger","Garlic","Fresh Coriander","Mint Leaves","Lemon","Carrot","Radish","Beetroot","Cauliflower","Cabbage","Capsicum (Bell Pepper)","Green Peas","French Beans","Brinjal (Eggplant)","Bottle Gourd (Lauki)","Bitter Gourd (Karela)","Ridge Gourd (Turai)","Pumpkin","Lady Finger (Bhindi)","Cluster Beans","Raw Banana","Raw Mango","Sweet Potato","Turnip","Spring Onion","Curry Leaves","Drumstick","Tinda","Parwal","Kundru","Snake Gourd","Colocasia (Arbi)","Yam (Suran)","Corn/Maize Cob","Mushroom","Broccoli","Zucchini","Red Cabbage","Baby Corn","Lettuce","Cucumber","Amla (Gooseberry)","Tamarind","Lotus Stem (Kamal Kakdi)"],
+  Stationery: ["Note book","Blue Ball Pen","Black Gel Pen","Red Pen","Pencil & Eraser Set","Sharpener","Scale (Ruler)","Sticky Notes","A4 Copy Paper","Highlighter","Permanent Marker","Whiteboard Marker","Geometry Box","Color Pencils","Crayons","Water Colors","Paint Brushes","Drawing Book","Glue Stick","Liquid Glue","Scissors","Stapler & Pins","Punching Machine","File Folder","Plastic Clear Bag","Spiral Notebook","Rough Note Pad","Correction Pen (Fluid)","Envelopes","Index Tabs","Calculator","Compass","Protractor","Exam Board","ID Card Holder","Binder Clips","Paper Clips","Rubber Bands","Sellotape","Double-Sided Tape","Masking Tape","Gift Wrapping Paper","Glitter Sheet","Chart Paper","Origami Paper","Bookmark","White Chart","Black Chart","Correction Tape"],
+  Grocery: ["Rice (Basmati)","Rice (Sona Masuri)","Toor Dal","Moong Dal","Masoor Dal","Chana Dal","Urad Dal","Kabuli Chana","Kala Chana","Rajma (Kidney Beans)","Green Moong","Poha (Flattened Rice)","Suji (Semolina)","Maida (Refined Flour)","Atta (Wheat Flour)","Besan (Gram Flour)","Cooking Oil (Sunflower)","Mustard Oil","Ghee","Sugar","Jaggery (Gur)","Salt","Rock Salt (Sendha Namak)","Black Salt","Turmeric Powder (Haldi)","Red Chilli Powder","Coriander Powder (Dhaniya)","Cumin Seeds (Jeera)","Mustard Seeds (Rai)","Black Pepper","Cloves (Laung)","Cardamom (Elaichi)","Cinnamon (Dalchini)","Bay Leaves (Tejpatta)","Garlic Paste","Ginger Paste","Tea Leaves","Coffee Powder","Biscuits","Namkeen / Bhujia","Bread","Butter","Cheese","Milk","Curd (Dahi)","Paneer","Tomato Ketchup","Maggi Noodles","Pasta / Macaroni","Oats","Cornflakes","Soaps","Detergent Powder","Dishwash Bar / Liquid","Floor Cleaner","Toilet Cleaner","Toothpaste","Shampoo","Hair Oil"]
+};
+let custom = JSON.parse(localStorage.getItem('momsCustomItems') || '{}');
+let categories = {Vegetables:[], Stationery:[], Grocery:[]};
+
+for (const c of Object.keys(defaults)) {
+  if (!Array.isArray(custom[c])) custom[c] = [];
+  custom[c].forEach(x => { if (!defaults[c].includes(x)) defaults[c].push(x); });
+}
+function fill(id, arr) {
+  const s=document.getElementById(id); s.innerHTML='';
+  arr.forEach(x=>{const o=document.createElement('option');o.textContent=x;o.value=x;s.appendChild(o)});
+}
+function refreshDropdowns() {
+  fill('grocery', defaults.Grocery); fill('stationery', defaults.Stationery); fill('vegetables', defaults.Vegetables);
+}
+function addItem(cat,id,qtyId) {
+  const item=document.getElementById(id).value;
+  const qty=document.getElementById(qtyId).value.trim();
+  if(!qty) return alert('Please enter a quantity!');
+  categories[cat].push([item,qty]); render();
+}
+function addCustom() {
+  const name=document.getElementById('customName').value.trim();
+  const cat=document.getElementById('customCat').value;
+  const qty=document.getElementById('customQty').value.trim();
+  if(!name) return alert('Please type a new item name!');
+  if(!qty) return alert('Please enter a quantity!');
+  categories[cat].push([name,qty]);
+  if(!defaults[cat].includes(name)) { defaults[cat].push(name); custom[cat].push(name); }
+  localStorage.setItem('momsCustomItems', JSON.stringify(custom));
+  refreshDropdowns();
+  document.getElementById(cat==='Grocery'?'grocery':cat==='Stationery'?'stationery':'vegetables').value=name;
+  document.getElementById('customName').value='';
+  render();
+}
+function render() {
+  const out=[];
+  for(const cat of ['Vegetables','Stationery','Grocery']) {
+    if(categories[cat].length) {
+      out.push('--- '+cat.toUpperCase()+' ---');
+      categories[cat].forEach((x,i)=>out.push((i+1)+') '+x[0].padEnd(24,' ')+x[1]));
+      out.push('');
+    }
+  }
+  document.getElementById('list').textContent=out.length?out.join('\n'):'No items added yet.';
+}
+function clearList() {
+  categories={Vegetables:[],Stationery:[],Grocery:[]}; render();
+}
+function printList() {
+  if(!Object.values(categories).some(a=>a.length)) return alert('Your shopping list is empty! Add some items first.');
+  const rows=[];
+  for(const cat of ['Vegetables','Stationery','Grocery']) {
+    if(categories[cat].length) {
+      rows.push('<h2>'+cat+'</h2><ul>');
+      categories[cat].forEach(x=>rows.push('<li>'+escapeHtml(x[0])+' — <b>Qty: '+escapeHtml(x[1])+'</b></li>'));
+      rows.push('</ul>');
+    }
+  }
+  const w=window.open('','_blank');
+  w.document.write('<!doctype html><html><head><title>Mom\'s Shopping List</title><style>body{font-family:Arial;padding:30px}h1{text-align:center}li{margin:10px 0}</style></head><body><h1>🛒 Mom\'s Shopping List</h1>'+rows.join('')+'</body></html>');
+  w.document.close(); w.focus(); w.print();
+}
+function escapeHtml(s) { return s.replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+refreshDropdowns(); render();
+</script>
+</body>
+</html>
